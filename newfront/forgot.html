@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forgot Password</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Replace color with background image */
+  background: url('./BG.jpg') center/cover no-repeat;
+  overflow: hidden;
+}
+
+
+.container {
+  background: white;
+  padding: 30px 40px;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  width: 350px;
+  text-align: center;
+}
+
+h2 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+.alert {
+  font-size: 14px;
+  color: red;
+  margin: 10px 0;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Step 1: Enter Email -->
+  <div id="step1">
+    <h2>Forgot Password</h2>
+    <div id="fpAlert" class="alert"></div>
+    <input type="email" id="fpEmail" placeholder="Enter your email" required>
+    <button onclick="sendOTP()">Send OTP</button>
+    <p><a href="index.html">Back to Login</a></p>
+  </div>
+
+  <!-- Step 2: Enter OTP & New Password -->
+  <div id="step2" class="hidden">
+    <h2>Reset Password</h2>
+    <div id="resetAlert" class="alert"></div>
+    <input type="text" id="otp" placeholder="Enter OTP" required>
+    <input type="password" id="newPassword" placeholder="New Password" required>
+    <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+    <button onclick="resetPassword()">Reset Password</button>
+  </div>
+
+</div>
+
+<!-- Forgot Password Form
+<div id="step1">
+  <h2>Forgot Password</h2>
+  <div id="fpAlert" class="alert"></div>
+  <input type="email" id="fpEmail" placeholder="Enter your email" required>
+  <button onclick="sendOTP()">Send OTP</button>
+</div>
+
+<div id="step2" style="display:none;">
+  <h2>Reset Password</h2>
+  <div id="resetAlert" class="alert"></div>
+  <input type="text" id="otp" placeholder="Enter OTP" required>
+  <input type="password" id="newPassword" placeholder="New Password" required>
+  <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+  <button onclick="resetPassword()">Reset Password</button>
+</div>
+
+<script>
+let userEmail = "";
+
+// Step 1: Send OTP
+async function sendOTP() {
+  const email = document.getElementById("fpEmail").value.trim();
+  const alertBox = document.getElementById("fpAlert");
+
+  if(!email){
+    alertBox.innerText = "Please enter your email";
+    return;
+  }
+
+  try {
+    const res = await fetch("/forgot-password", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email})
+    });
+    const data = await res.json();
+    alertBox.innerText = data.message;
+
+    if(data.success){ 
+      userEmail = email; 
+      document.getElementById("step1").style.display = "none";
+      document.getElementById("step2").style.display = "block";
+    }
+  } catch(err){
+    alertBox.innerText = "Error sending OTP. Try again.";
+  }
+}
+
+// Step 2: Reset Password
+async function resetPassword() {
+  const otp = document.getElementById("otp").value.trim();
+  const newPassword = document.getElementById("newPassword").value.trim();
+  const confirm = document.getElementById("confirmPassword").value.trim();
+  const alertBox = document.getElementById("resetAlert");
+
+  if(!otp || !newPassword || !confirm){
+    alertBox.innerText = "All fields are required";
+    return;
+  }
+
+  if(newPassword !== confirm){
+    alertBox.innerText = "Passwords do not match";
+    return;
+  }
+
+  try {
+    const res = await fetch("/reset-password", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:userEmail, otp, newPassword})
+    });
+    const data = await res.json();
+    alertBox.innerText = data.message;
+
+    if(data.success){
+      setTimeout(() => {
+        window.location.href = "/index.html";
+      }, 2000);
+    }
+  } catch(err){
+    alertBox.innerText = "Error resetting password. Try again.";
+  }
+}
+</script> -->
+
+
+
+</body>
+</html>

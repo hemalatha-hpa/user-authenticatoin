@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Authentication</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: url('./BG.jpg') center/cover no-repeat;
+  overflow: hidden;
+}
+
+/* Loader */
+#loader {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.95);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.5s ease;
+}
+.dot-loader { display: flex; gap: 10px; margin-bottom: 20px; }
+.dot { width:15px; height:15px; border-radius:50%; background:#007bff; animation:bounce 0.6s infinite alternate; }
+.dot:nth-child(2){animation-delay:0.2s; background:#28a745;}
+.dot:nth-child(3){animation-delay:0.4s; background:#ffc107;}
+@keyframes bounce{0%{transform:translateY(0);}100%{transform:translateY(-20px);} }
+
+/* Auth Container */
+.auth-container {
+  position: relative;
+  width: 400px;
+  background: rgba(255,255,255,0.95);
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.3);
+  overflow: hidden;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.auth-container.active { opacity:1; transform:translateY(0); }
+
+/* Forms */
+form {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+form.hidden {
+  opacity:0;
+  transform: scale(0.8) translateY(-20px);
+  pointer-events:none;
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+}
+h2{margin-bottom:20px;color:#333;}
+input{padding:10px;border-radius:6px;border:1px solid #ccc;font-size:16px;}
+.checkbox-container{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:10px;}
+button{padding:10px;background-color:#007bff;color:white;border:none;border-radius:6px;cursor:pointer;font-size:16px;transition:0.3s;}
+button:hover{background-color:#0056b3;}
+a{color:#007bff;text-decoration:none;cursor:pointer;}
+a:hover{text-decoration:underline;}
+.alert{font-size:14px;color:red;font-weight:bold;margin-bottom:10px;}
+
+/* Overlay slider */
+.overlay-slider {
+  position: absolute;
+  top:0;
+  left:-100%; /* Start off left */
+  width:100%;
+  height:100%;
+  background: linear-gradient(135deg,#007bff,#00c6ff);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  font-size:24px;
+  font-weight:bold;
+  z-index: 5;
+  border-radius:12px;
+  pointer-events:none;
+  opacity:0;
+  transform: scale(1.2);
+  transition: transform 1.2s ease, left 1.2s ease, opacity 1.2s ease;
+}
+.overlay-slider.show {
+  left:0;  /* Slide into view from left */
+  opacity:1;
+  transform: scale(1);
+}
+.overlay-slider.hide-right {
+  left:100%; /* Slide out to right */
+  opacity:0;
+  transform: scale(0.8);
+}
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="dot-loader">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <p>Loading...</p>
+</div>
+
+<div class="auth-container" id="authContainer">
+
+  <!-- Overlay Slider -->
+  <div class="overlay-slider" id="overlaySlider">
+    <div class="slide-text" id="overlayText">Join Us!</div>
+  </div>
+
+  <!-- Login Form -->
+  <form id="loginForm">
+    <h2>Login</h2>
+    <div id="loginAlert" class="alert"></div>
+    <input type="email" id="loginEmail" placeholder="Email" required>
+    <input type="password" id="loginPassword" placeholder="Password" required>
+    <div class="checkbox-container">
+      <label><input type="checkbox"> Remember Me</label>
+      <a href="forgot.html">Forgot Password?</a>
+    </div>
+    <button type="submit">Login</button>
+    <p>Don't have an account? <a onclick="showRegister()">Join Us</a></p>
+  </form>
+
+  <!-- Register Form -->
+  <form id="registerForm" class="hidden">
+    <h2>Register</h2>
+    <div id="registerAlert" class="alert"></div>
+    <input type="text" id="signupName" placeholder="Name" required>
+    <input type="email" id="signupEmail" placeholder="Email" required>
+    <input type="password" id="signupPassword" placeholder="Password" required>
+    <input type="password" id="signupConfirm" placeholder="Confirm Password" required>
+    <button type="submit">Sign Up</button>
+    <p>Already have an account? <a onclick="showLogin()">Login</a></p>
+  </form>
+
+</div>
+
+<script>
+const loader = document.getElementById('loader');
+const authContainer = document.getElementById('authContainer');
+const overlaySlider = document.getElementById('overlaySlider');
+const overlayText = document.getElementById('overlayText');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+
+// Loader animation
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    loader.style.opacity = '0';
+    setTimeout(()=> loader.style.display = 'none', 500);
+    authContainer.classList.add('active');
+  }, 1500);
+});
+
+// Show Register animation
+function showRegister() {
+  overlayText.innerText = "Join Us!";
+  overlaySlider.classList.add('show');
+  setTimeout(()=>{
+    loginForm.classList.add('hidden');
+    registerForm.classList.remove('hidden');
+    overlaySlider.classList.remove('show');
+    overlaySlider.classList.add('hide-right');
+    setTimeout(()=> overlaySlider.classList.remove('hide-right'), 1200);
+  }, 800);
+}
+
+// Show Login animation
+function showLogin() {
+  overlayText.innerText = "Welcome!";
+  overlaySlider.classList.add('show');
+  setTimeout(()=>{
+    registerForm.classList.add('hidden');
+    loginForm.classList.remove('hidden');
+    overlaySlider.classList.remove('show');
+    overlaySlider.classList.add('hide-right');
+    setTimeout(()=> overlaySlider.classList.remove('hide-right'), 1200);
+  }, 800);
+}
+
+/// Register form submit
+registerForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  const name = document.getElementById("signupName").value;
+  const email = document.getElementById("signupEmail").value;
+  const password = document.getElementById("signupPassword").value;
+  const confirm = document.getElementById("signupConfirm").value;
+
+  if(password !== confirm){
+    document.getElementById("registerAlert").textContent = "Passwords do not match!";
+    return;
+  }
+  if(name && email && password){
+    // Save user in localStorage as JSON
+    const user = { name, email, password };
+    localStorage.setItem("userData", JSON.stringify(user));
+    window.location.href = "dashboard.html";
+  } else {
+    document.getElementById("registerAlert").textContent = "Please fill all fields!";
+  }
+});
+
+// Login form submit
+loginForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  const storedUser = JSON.parse(localStorage.getItem("userData"));
+
+  if(!storedUser){
+    document.getElementById("loginAlert").textContent = "No user found! Please register.";
+    return;
+  }
+
+  if(email === storedUser.email && password === storedUser.password){
+    localStorage.setItem("user", storedUser.name); // store logged-in user
+    window.location.href = "dashboard.html";
+  } else {
+    document.getElementById("loginAlert").textContent = "Incorrect email or password!";
+  }
+});
+
+</script>
+
+</body>
+</html>

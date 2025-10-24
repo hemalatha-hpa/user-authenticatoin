@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal</title>
+<style>
+  /* Reset and body */
+  * {margin:0; padding:0; box-sizing:border-box;}
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+  }
+
+  /* Top navigation */
+  nav {
+    background: linear-gradient(90deg, #0072ff, #00c6ff);
+    color: white;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+  nav h2 {font-size: 22px;}
+  nav .user {font-size: 16px;}
+  nav button {
+    background: #ff4b5c;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  nav button:hover {background: #ff1e2d;}
+
+  /* Dashboard main */
+  .dashboard {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+    animation: fadeIn 1s ease;
+  }
+
+  /* Stats cards */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+  .card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+  }
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+  }
+  .card h3 {color:#0072ff; margin-bottom:10px;}
+  .card p {font-size:14px; color:#555;}
+
+  /* Quick actions */
+  .actions {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .actions button {
+    flex: 1;
+    padding: 15px 0;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg,#00c6ff,#0072ff);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .actions button:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    0% {opacity:0; transform: translateY(20px);}
+    100% {opacity:1; transform: translateY(0);}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>Portal</h2>
+  <div class="user" id="userName">Welcome!</div>
+  <button id="logoutBtn">Logout</button>
+</nav>
+
+<div class="dashboard" id="dashboardContainer" style="display:none;">
+  <!-- Stats cards -->
+  <div class="cards">
+    <div class="card">
+      <h3>Profile</h3>
+      <p>View and edit your personal information.</p>
+    </div>
+    <div class="card">
+      <h3>Projects</h3>
+      <p>Check your ongoing and completed projects.</p>
+    </div>
+    <div class="card">
+      <h3>Settings</h3>
+      <p>Update your account settings and preferences.</p>
+    </div>
+    <div class="card">
+      <h3>Notifications</h3>
+      <p>View all your recent notifications.</p>
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div class="actions">
+    <button>New Project</button>
+    <button>View Reports</button>
+    <button>Messages</button>
+    <button>Analytics</button>
+  </div>
+</div>
+
+<script>
+  const dashboardContainer = document.getElementById('dashboardContainer');
+  const userName = document.getElementById('userName');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  // Check if user is logged in
+  const user = localStorage.getItem('user');
+  if(!user){
+    window.location.href = "/";
+  } else {
+    userName.textContent = `Welcome, ${user}!`;
+    dashboardContainer.style.display = 'block';
+  }
+
+  // Logout
+  logoutBtn.addEventListener('click', ()=>{
+    localStorage.removeItem('user');
+    window.location.href = "/";
+  });
+</script>
+
+</body>
+</html>
